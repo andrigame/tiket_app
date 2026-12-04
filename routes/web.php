@@ -21,5 +21,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/pesan', [OrderController::class, 'create'])->name('pesan.create');
     Route::post('/pesan', [OrderController::class, 'store'])->name('pesan.store');
 });
-Route::get('/events/{event}', [EventDetailController::class, 'show'])->name('events.show'); 
+
 require __DIR__.'/auth.php';
