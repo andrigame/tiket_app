@@ -21,4 +21,4 @@ Route::middleware('auth')->group(function () {
     Route::post('/pesan', [OrderController::class, 'store'])->name('pesan.store');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__.'/auth.php'; 
