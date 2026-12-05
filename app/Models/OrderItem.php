@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class OrderItem extends Model
+{
+    protected $table = 'order_items';
+
+    public $timestamps = false;
+
+    protected $fillable = [
+        'order_id',
+        'mitra_id',
+        'jenis',
+        'nama_item',
+        'ref_hotel_kode',
+        'tanggal_mulai',
+        'tanggal_selesai',
+        'jumlah_tamu',
+        'harga',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_mulai'   => 'date',
+            'tanggal_selesai' => 'date',
+            'harga'           => 'decimal:2',
+        ];
+    }
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'order_id');
+    }
+}
