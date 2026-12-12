@@ -8,17 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Pembayaran extends Model
 {
     protected $table = 'pembayarans';
-
     public $timestamps = false;
 
     protected $fillable = [
-        'order_id',
-        'rekening_sumber',
-        'rekening_tujuan',
-        'jumlah',
-        'ref_bank_kode',
-        'status',
-        'waktu_bayar',
+        'order_id', 'rekening_sumber', 'rekening_tujuan',
+        'jumlah', 'ref_bank_kode', 'status', 'waktu_bayar',
     ];
 
     protected function casts(): array
@@ -29,8 +23,5 @@ class Pembayaran extends Model
         ];
     }
 
-    public function order(): BelongsTo
-    {
-        return $this->belongsTo(Order::class, 'order_id');
-    }
+    public function order(): BelongsTo { return $this->belongsTo(Order::class); }
 }
