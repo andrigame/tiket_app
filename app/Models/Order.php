@@ -9,8 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     protected $table = 'orders';
-
-    public $timestamps = false;
+    public $timestamps = false;   // skema dosen tidak punya created_at/updated_at
 
     protected $fillable = [
         'kode_order',
@@ -18,7 +17,6 @@ class Order extends Model
         'total',
         'status',
         'batas_bayar',
-        'dibuat_pada',
     ];
 
     protected function casts(): array
@@ -26,22 +24,21 @@ class Order extends Model
         return [
             'total'       => 'decimal:2',
             'batas_bayar' => 'datetime',
-            'dibuat_pada' => 'datetime',
         ];
     }
 
-    public function pengguna(): BelongsTo
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'pengguna_id');
     }
 
     public function items(): HasMany
     {
-        return $this->hasMany(OrderItem::class, 'order_id');
+        return $this->hasMany(OrderItem::class);
     }
 
     public function pembayarans(): HasMany
     {
-        return $this->hasMany(Pembayaran::class, 'order_id');
+        return $this->hasMany(Pembayaran::class);
     }
 }
