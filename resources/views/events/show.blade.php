@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@extends('layouts.app')
+
 @section('title', $event->name . ' — TiketApp')
 
 @section('content')
