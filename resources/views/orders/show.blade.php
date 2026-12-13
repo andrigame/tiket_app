@@ -2,6 +2,11 @@
 @section('title', 'Order ' . $order->kode_order)
 
 @section('content')
+@php
+    $primaryItem = $order->items->first();
+    $event       = $primaryItem?->event ?? null;
+@endphp
+
 <div class="bg-slate-50 min-h-screen pb-20 pt-8">
     <div class="max-w-3xl mx-auto px-4 space-y-6">
 
@@ -17,7 +22,7 @@
             </div>
         @endif
 
-        {{-- HEADER BANNER (mirip hero kecil) --}}
+        {{-- HEADER BANNER (existing) --}}
         <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-900 text-white p-6 md:p-8 shadow-xl">
             <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-16 -left-10 w-56 h-56 rounded-full bg-sky-400/20 blur-2xl pointer-events-none"></div>
@@ -41,7 +46,6 @@
                     @endif
                 </div>
 
-                {{-- STATUS BADGE --}}
                 <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wide shadow-md
                     @if($order->status === 'dikonfirmasi') bg-emerald-500 text-white
                     @elseif($order->status === 'menunggu_bayar') bg-amber-400 text-slate-900
@@ -56,7 +60,101 @@
             </div>
         </div>
 
-        {{-- ITEM CARD --}}
+        {{-- ================================================ --}}
+        {{-- ✨ NEW: EVENT INFO CARD (adaptasi dari events/show) --}}
+        {{-- ================================================ --}}
+        @if ($event)
+            <div class="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-lg">
+
+                {{-- Banner dengan overlay --}}
+                @if ($event->banner)
+                    <div class="relative h-48 md:h-56 overflow-hidden">
+                        <img src="{{ asset('storage/' . $event->banner) }}"
+                             alt="{{ $event->name }}"
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4 text-white">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-md border border-white/30 rounded-lg mb-2">
+                                🎟️ Event
+                            </span>
+                            <h2 class="text-xl md:text-2xl font-black leading-tight">{{ $event->name }}</h2>
+                        </div>
+                    </div>
+                @endif
+
+                <div class="p-6 md:p-8 {{ $event->banner ? '' : 'pt-6' }}">
+
+                    {{-- Fallback title jika tidak ada banner --}}
+                    @if (!$event->banner)
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base font-bold shrink-0">🎟️</span>
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Event</span>
+                                <h2 class="text-lg md:text-xl font-black text-slate-900 leading-tight">{{ $event->name }}</h2>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Tanggal & Venue (adaptasi dari events/show) --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-3 flex items-start gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </span>
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Tanggal</span>
+                                <span class="text-sm font-bold text-slate-900">
+                                    {{ $event->date?->format('d M Y, H:i') ?? 'Segera' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-100 rounded-2xl p-3 flex items-start gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </span>
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Venue</span>
+                                <span class="text-sm font-bold text-slate-900">{{ $event->venue }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Deskripsi event (adaptasi dari events/show) --}}
+                    @if ($event->description)
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Tentang Event</h3>
+                            <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed line-clamp-4">
+                                {{ $event->description }}
+                            </p>
+                        </div>
+                    @endif
+
+                    {{-- Link ke detail event --}}
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                        <a href="{{ route('events.show', $event) }}"
+                           class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition group">
+                            Lihat Detail Event
+                            <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
+                        <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                            🎟️ Event Terkait
+                        </span>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- ================================================ --}}
+        {{-- ITEM CARD (existing) --}}
+        {{-- ================================================ --}}
         <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-lg">
             <div class="flex items-center gap-2 mb-4">
                 <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">🎟️</span>
@@ -68,7 +166,7 @@
                     <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex justify-between items-center gap-4 hover:bg-slate-100/80 transition">
                         <div class="min-w-0">
                             <p class="font-bold text-slate-900 text-sm md:text-base truncate">{{ $item->nama_item }}</p>
-                            <p class="text-xs text-slate-500 mt-1 inline-flex items-center gap-1.5">
+                            <p class="text-xs text-slate-500 mt-1 inline-flex items-center gap-1.5 flex-wrap">
                                 <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-semibold text-slate-600">
                                     {{ $item->jumlah_tamu }}× tiket
                                 </span>
@@ -114,7 +212,58 @@
             </div>
         </div>
 
-        {{-- PEMBAYARAN CARD --}}
+        {{-- ================================================ --}}
+        {{-- ✨ NEW: E-TICKET CARD (hanya jika confirmed) --}}
+        {{-- ================================================ --}}
+        @if ($order->status === 'dikonfirmasi')
+            <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-lg">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">🎫</span>
+                    <div>
+                        <h2 class="font-extrabold text-slate-900 text-lg">E-Ticket Kamu</h2>
+                        <p class="text-xs text-slate-500">Tunjukkan QR code ini di pintu masuk</p>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-50 border-2 border-dashed border-emerald-300 rounded-2xl p-5 md:p-6 flex flex-col md:flex-row items-center gap-5">
+
+                    {{-- QR placeholder --}}
+                    <div class="w-32 h-32 bg-white rounded-2xl flex flex-col items-center justify-center border border-emerald-200 shrink-0 shadow-sm">
+                        <span class="text-4xl">📱</span>
+                        <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mt-1">QR Code</span>
+                    </div>
+
+                    {{-- Info --}}
+                    <div class="text-center md:text-left flex-1">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-wider mb-2">
+                            ✓ E-Ticket Aktif
+                        </span>
+                        <p class="text-sm font-bold text-slate-900 leading-snug">
+                            {{ $event->name ?? ($primaryItem->nama_item ?? 'Event') }}
+                        </p>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Kode: <span class="font-mono font-bold text-slate-900">{{ $order->kode_order }}</span>
+                        </p>
+                        <p class="text-xs text-slate-500">
+                            {{ $order->items->sum('jumlah_tamu') }} tiket • {{ $event?->venue ?? '—' }}
+                        </p>
+
+                        <div class="mt-3 flex flex-wrap gap-2 justify-center md:justify-start">
+                            <button type="button" onclick="showToast('E-Ticket sedang disiapkan...')"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                                📥 Unduh E-Ticket
+                            </button>
+                            <button type="button" onclick="showToast('Fitur share segera hadir!')"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+                                🔗 Bagikan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- PEMBAYARAN CARD (existing) --}}
         @if ($order->status === 'menunggu_bayar')
             <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-lg">
                 <div class="flex items-center gap-2 mb-4">
@@ -141,7 +290,7 @@
             </div>
         @endif
 
-        {{-- RIWAYAT PEMBAYARAN --}}
+        {{-- RIWAYAT PEMBAYARAN (existing) --}}
         @if ($order->pembayarans->isNotEmpty())
             <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-lg">
                 <div class="flex items-center gap-2 mb-4">
@@ -178,7 +327,92 @@
             </div>
         @endif
 
-        {{-- BACK LINK --}}
+        {{-- ================================================ --}}
+        {{-- ✨ NEW: REKOMENDASI HOTEL (adaptasi dari events/show) --}}
+        {{-- ================================================ --}}
+        @if (!empty($hotels))
+            <div class="bg-white border border-slate-200/90 shadow-lg rounded-3xl p-6 md:p-8">
+                <div class="flex items-start gap-2 mb-4">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold shrink-0">🏨</span>
+                    <div>
+                        <h2 class="font-extrabold text-slate-900 text-lg">Rekomendasi Hotel</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            @if (!empty($dekatVenue))
+                                Hotel di sekitar venue. Pesan sekarang, kamar terbatas!
+                            @else
+                                Belum ada hotel yang cocok dengan lokasi venue. Berikut hotel populer.
+                            @endif
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    @foreach ($hotels as $hotel)
+                        <div class="group bg-slate-50 border border-slate-200 rounded-2xl p-4 hover:bg-white hover:shadow-md hover:border-slate-300 transition">
+                            <div class="flex items-start justify-between mb-2">
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
+                                    🏨
+                                </div>
+                                <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded shrink-0">
+                                    ⭐ Populer
+                                </span>
+                            </div>
+                            <p class="font-bold text-slate-900 text-sm line-clamp-2 leading-snug min-h-[2.5rem]">
+                                {{ $hotel['nama'] }}
+                            </p>
+                            <p class="text-xs text-slate-500 mt-1 inline-flex items-center gap-1">
+                                <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                {{ $hotel['kota'] }}
+                            </p>
+                            <div class="mt-3 pt-3 border-t border-slate-200 flex items-baseline justify-between">
+                                <span class="text-[10px] font-medium text-slate-400">Mulai dari</span>
+                                <p class="font-black text-orange-600 text-sm">
+                                    Rp {{ number_format($hotel['harga'], 0, ',', '.') }}
+                                    <span class="text-[10px] font-normal text-slate-400">/malam</span>
+                                </p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                    <p class="text-xs text-slate-400">
+                        ✨ Diskon khusus hingga 25% untuk pemegang tiket event
+                    </p>
+                    <button type="button" onclick="showToast('Fitur booking hotel segera hadir!')"
+                            class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition">
+                        Lihat Semua Hotel
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        @elseif ($event)
+            {{-- Fallback: teaser hotel jika $hotels belum dikirim --}}
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 p-6 md:p-8 text-white shadow-xl">
+                <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="text-center md:text-left">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold uppercase tracking-wider mb-2">
+                            🏨 Paket Penginapan
+                        </span>
+                        <h3 class="text-lg md:text-xl font-black">Nginap di sekitar venue?</h3>
+                        <p class="text-xs text-slate-300 mt-1 max-w-md">
+                            Amankan hotel terdekat dengan harga promo sebelum kehabisan kamar.
+                        </p>
+                    </div>
+                    <button type="button" onclick="showToast('Fitur hotel segera hadir!')"
+                            class="shrink-0 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 transition">
+                        Cari Hotel
+                    </button>
+                </div>
+            </div>
+        @endif
+
+        {{-- BACK LINK (existing) --}}
         <div class="text-center pt-2">
             <a href="{{ route('orders.index') }}"
                class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 hover:gap-2.5 transition-all">
@@ -189,7 +423,7 @@
             </a>
         </div>
 
-        {{-- TRUST BADGES FOOTER --}}
+        {{-- TRUST BADGES (existing) --}}
         <div class="pt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-400">
             <span class="inline-flex items-center gap-1.5 font-medium">
                 <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -208,4 +442,30 @@
 
     </div>
 </div>
+
+{{-- TOAST NOTIFICATION (dipakai untuk placeholder fitur baru) --}}
+<div id="orderToast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-semibold max-w-xs">
+        <span>✨</span>
+        <span id="orderToastMessage">Info</span>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+    function showToast(message) {
+        const toast = document.getElementById('orderToast');
+        const msg   = document.getElementById('orderToastMessage');
+        if (!toast || !msg) return;
+        msg.textContent = message;
+        toast.classList.remove('translate-y-24', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(window.__orderToastTimer);
+        window.__orderToastTimer = setTimeout(() => {
+            toast.classList.add('translate-y-24', 'opacity-0');
+            toast.classList.remove('translate-y-0', 'opacity-100');
+        }, 3000);
+    }
+</script>
+@endpush
 @endsection

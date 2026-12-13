@@ -340,7 +340,7 @@
                                 {{-- IMAGE BANNER & TRAVELOKA BADGES --}}
                                 <div class="relative h-52 overflow-hidden bg-slate-100">
                                     @if ($event->banner)
-                                        <img src="{{ asset('storage/'.$event->banner) }}"
+                                        <img src="{{ asset('storage/'.$event->image) }}"
                                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                              alt="{{ $event->name }}"
                                              loading="lazy">

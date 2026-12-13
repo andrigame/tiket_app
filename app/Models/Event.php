@@ -14,6 +14,7 @@ class Event extends Model
 {
     protected $fillable = [
         'name',
+        'image',
         'date',
         'venue',
         'description',
