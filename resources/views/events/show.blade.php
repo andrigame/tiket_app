@@ -7,8 +7,8 @@
 
     {{-- Detail event --}}
     <div class="bg-white border border-slate-200/90 shadow-sm rounded-3xl overflow-hidden">
-        @if ($event->banner)
-            <img src="{{ asset('storage/' . $event->banner) }}" alt="{{ $event->name }}"
+        @if ($event->image)
+            <img src="{{ asset('storage/' . $event->image) }}" alt="{{ $event->name }}"
                 class="w-full h-64 object-cover">
         @endif
 
