@@ -34,6 +34,23 @@ class EventForm
                     ->options(['draft' => 'Draft', 'published' => 'Published', 'sold_out' => 'Sold out', 'closed' => 'Closed'])
                     ->default('draft')
                     ->required(),
+
+                // A3 Jenis Tiket: Ahmad Afandi (2024503001)
+                Select::make('category')
+                    ->label('Jenis tiket')
+                    ->options([
+                        'event'      => 'Tiket Event',
+                        'pesawat'    => 'Tiket Pesawat',
+                        'kereta_api' => 'Kereta Api',
+                        'bus'        => 'Bus & Shuttle',
+                    ])
+                    ->default('event')
+                    ->required(),
+                TextInput::make('origin')
+                    ->label('Asal')
+                    ->helperText('Diisi untuk pesawat, kereta, dan bus. Kosongkan untuk event.'),
+                TextInput::make('destination')
+                    ->label('Tujuan'),
             ]);
     }
 }
