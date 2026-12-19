@@ -14,6 +14,7 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'mitra_id',
+        'ticket_id',      // ← TAMBAH
         'jenis',
         'nama_item',
         'ref_hotel_kode',
@@ -37,4 +38,16 @@ class OrderItem extends Model
     {
         return $this->belongsTo(Order::class, 'order_id');
     }
+
+    // ← TAMBAH
+    public function ticket(): BelongsTo
+    {
+        return $this->belongsTo(Ticket::class, 'ticket_id');
+    }
+
+    // ← TAMBAH ini akan dipakai ketika sudah ada mitra
+    // public function mitra(): BelongsTo
+    // {
+    //     return $this->belongsTo(Mitra::class, 'mitra_id');
+    // }
 }

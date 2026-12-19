@@ -14,11 +14,15 @@ class Event extends Model
 {
     protected $fillable = [
         'name',
+        'image',
         'date',
         'venue',
         'description',
         'banner',
         'status',
+        'category',
+        'origin',
+        'destination',
     ];
 
     protected function casts(): array
