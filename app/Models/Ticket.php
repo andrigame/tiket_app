@@ -3,6 +3,7 @@
 /**
  * Dibuat oleh: Ahmad Afandi (2024503001)
  * Fitur: A3 Tiket, A4 Stok & Lock
+ * edit by : Arwani (2024503010)
  */
 
 namespace App\Models;
@@ -63,5 +64,15 @@ class Ticket extends Model
                 'expires_at' => now()->addMinutes($minutes),
             ]);
         });
+    }
+
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function isAvailable(int $qty = 1): bool
+    {
+        return $this->quota >= $qty;
     }
 }
