@@ -20,6 +20,9 @@ class Event extends Model
         'description',
         'banner',
         'status',
+        'category',
+        'origin',
+        'destination',
     ];
 
     protected function casts(): array
