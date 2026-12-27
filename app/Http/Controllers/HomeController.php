@@ -25,6 +25,14 @@ class HomeController extends Controller
         return view('home.index', compact('events'));
     }
 
+    public function about(){
+        return view('home.about');
+    }
+
+    public function contact(){
+        return view('home.contact');
+    }
+
     public function showEvent(Event $event)
     {
         $event->load('tickets');

@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\EventCatalogController;
 use App\Http\Controllers\Api\TicketLockController;
 use App\Http\Controllers\Api\EventCatalogController;
 use Illuminate\Http\Request;
