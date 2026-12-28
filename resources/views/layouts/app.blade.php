@@ -50,7 +50,7 @@
                     @auth
                         @php
                             $isOrders = request()->routeIs('orders.*');
-                            $pendingCount = \App\Models\Order::where('user_id', auth()->id())
+                            $pendingCount = \App\Models\Order::where('pengguna_id', auth()->id())
                                 ->where('status', 'menunggu_bayar')
                                 ->count();
                         @endphp
