@@ -42,6 +42,9 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Semua akun hasil registrasi publik otomatis menjadi customer.
+        $user->assignRole('customer');
+
         event(new Registered($user));
 
         Auth::login($user);

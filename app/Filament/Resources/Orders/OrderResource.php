@@ -29,10 +29,35 @@ class OrderResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'kode_order';
 
-    // Admin hanya melihat dan mengubah status. Order dibuat pembeli lewat halaman web.
+    // Pesanan dibuat customer melalui alur pemesanan di website.
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can('orders.view_any') ?? false;
+    }
+
+    public static function canView(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('orders.view_any') ?? false;
+    }
+
     public static function canCreate(): bool
     {
         return false;
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('orders.update') ?? false;
+    }
+
+    public static function canDelete(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        return auth()->user()?->can('orders.delete') ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->can('orders.delete') ?? false;
     }
 
     public static function form(Schema $schema): Schema
