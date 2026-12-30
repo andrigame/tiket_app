@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OrderItem extends Model
 {
@@ -43,6 +44,14 @@ class OrderItem extends Model
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(Ticket::class, 'ticket_id');
+    }
+
+    /**
+     * Relasi ke tiket individual yang diterbitkan.
+     */
+    public function ticketPasses(): HasMany
+    {
+        return $this->hasMany(TicketPass::class, 'order_item_id');
     }
 
     // ← TAMBAH ini akan dipakai ketika sudah ada mitra

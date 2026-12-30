@@ -6,6 +6,7 @@ use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Models\TicketPass;
 
 class PaymentController extends Controller
 {
@@ -22,36 +23,86 @@ class PaymentController extends Controller
     public function show(Order $order)
     {
         abort_unless($order->pengguna_id === Auth::id(), 403);
-        $order->load('items.ticket', 'pembayarans');
+        $order->load([
+            'items.ticket.event',
+            'items.ticketPasses',
+            'pembayarans',
+        ]);
 
         return view('orders.show', compact('order'));
     }
+
 
     public function pay(Order $order)
     {
         abort_unless($order->pengguna_id === Auth::id(), 403);
 
-        if ($order->status !== 'menunggu_bayar') {
-            return redirect()->route('orders.show', $order)
-                ->with('error', 'Order sudah tidak bisa dibayar.');
-        }
+        $paymentProcessed = DB::transaction(function () use ($order) {
 
-        DB::transaction(function () use ($order) {
-            // DUMMY: langsung anggap lunas
-            $order->pembayarans()->create([
+            // Kunci order agar tidak diproses bersamaan
+            $lockedOrder = Order::whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Cegah pembayaran dan penerbitan tiket berulang
+            if ($lockedOrder->status !== 'menunggu_bayar') {
+                return false;
+            }
+
+            // Catat pembayaran
+            $lockedOrder->pembayarans()->create([
                 'rekening_sumber' => Auth::user()->no_rekening_bank ?? '0000000000',
-                'rekening_tujuan' => '9999999999',  // dummy rekening sistem
-                'jumlah'          => $order->total,
+                'rekening_tujuan' => '9999999999',
+                'jumlah'          => $lockedOrder->total,
                 'ref_bank_kode'   => 'DUMMY-' . Str::upper(Str::random(10)),
                 'status'          => 'lunas',
                 'waktu_bayar'     => now(),
             ]);
 
-            $order->update(['status' => 'dikonfirmasi']);
-            $order->items()->update(['status' => 'dikonfirmasi']);
+            // Konfirmasi order
+            $lockedOrder->update([
+                'status' => 'dikonfirmasi',
+            ]);
+
+            // Konfirmasi semua item pesanan
+            $lockedOrder->items()->update([
+                'status' => 'dikonfirmasi',
+            ]);
+
+            // Ambil hanya item tiket event
+            $eventItems = $lockedOrder->items()
+                ->where('jenis', 'tiket_event')
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($eventItems as $item) {
+
+                $quantity = (int) $item->jumlah_tamu;
+
+                // Hitung tiket yang sudah pernah diterbitkan
+                $existingPasses = $item->ticketPasses()->count();
+
+                // Buat hanya tiket yang belum diterbitkan
+                $missingPasses = max(0, $quantity - $existingPasses);
+
+                for ($i = 0; $i < $missingPasses; $i++) {
+                    TicketPass::create([
+                        'order_item_id' => $item->id,
+                        'token'         => Str::random(64),
+                        'status'        => 'valid',
+                    ]);
+                }
+            }
+
+            return true;
         });
 
+        if (!$paymentProcessed) {
+            return redirect()->route('orders.show', $order)
+                ->with('error', 'Order sudah tidak bisa dibayar.');
+        }
+
         return redirect()->route('orders.show', $order)
-            ->with('status', 'Pembayaran berhasil bro! Tiket kamu sudah dikonfirmasi.');
+            ->with('status', 'Pembayaran berhasil! E-ticket kamu sudah diterbitkan.');
     }
 }

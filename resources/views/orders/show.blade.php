@@ -3,8 +3,11 @@
 
 @section('content')
 @php
-    $primaryItem = $order->items->first();
-    $event       = $primaryItem?->event ?? null;
+    // Ambil item event saja agar pesanan hotel tidak dianggap sebagai tiket event.
+    $eventItems  = $order->items->where('jenis', 'tiket_event');
+    $primaryItem = $eventItems->first();
+    $event       = $primaryItem?->ticket?->event;
+    $ticketCount = $eventItems->sum('jumlah_tamu');
 @endphp
 
 <div class="bg-slate-50 min-h-screen pb-20 pt-8">
@@ -158,7 +161,7 @@
         <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-lg">
             <div class="flex items-center gap-2 mb-4">
                 <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">🎟️</span>
-                <h2 class="font-extrabold text-slate-900 text-lg">Item Tiket</h2>
+                <h2 class="font-extrabold text-slate-900 text-lg">Detail Item Pesanan</h2>
             </div>
 
             <div class="space-y-3">
@@ -168,7 +171,7 @@
                             <p class="font-bold text-slate-900 text-sm md:text-base truncate">{{ $item->nama_item }}</p>
                             <p class="text-xs text-slate-500 mt-1 inline-flex items-center gap-1.5 flex-wrap">
                                 <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-semibold text-slate-600">
-                                    {{ $item->jumlah_tamu }}× tiket
+                                    {{ $item->jumlah_tamu }}× {{ $item->jenis === 'tiket_event' ? 'tiket' : 'kamar' }}
                                 </span>
                                 @if ($item->tanggal_mulai)
                                     <span class="inline-flex items-center gap-1">
@@ -213,53 +216,59 @@
         </div>
 
         {{-- ================================================ --}}
-        {{-- ✨ NEW: E-TICKET CARD (hanya jika confirmed) --}}
-        {{-- ================================================ --}}
-        @if ($order->status === 'dikonfirmasi')
+        {{-- E-TICKET CARD: hanya untuk order terkonfirmasi yang memiliki tiket event --}}
+        @if ($order->status === 'dikonfirmasi' && $eventItems->isNotEmpty())
             <div class="bg-white border border-slate-200/90 rounded-3xl p-6 md:p-8 shadow-lg">
                 <div class="flex items-center gap-2 mb-4">
                     <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">🎫</span>
                     <div>
                         <h2 class="font-extrabold text-slate-900 text-lg">E-Ticket Kamu</h2>
-                        <p class="text-xs text-slate-500">Tunjukkan QR code ini di pintu masuk</p>
+                        <p class="text-xs text-slate-500">Setiap tiket memiliki QR Code dan file PDF tersendiri.</p>
                     </div>
                 </div>
 
-                <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-50 border-2 border-dashed border-emerald-300 rounded-2xl p-5 md:p-6 flex flex-col md:flex-row items-center gap-5">
+                <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+                    <p class="text-sm font-bold text-emerald-800">
+                        {{ $event?->name ?? $primaryItem?->nama_item ?? 'Event' }}
+                    </p>
+                    <p class="text-xs text-emerald-700 mt-1">
+                        {{ $ticketCount }} tiket • {{ $event?->venue ?? 'Lokasi mengikuti informasi event' }}
+                    </p>
+                    <p class="text-xs text-emerald-700 mt-1">
+                        Kode pesanan: <span class="font-mono font-bold">{{ $order->kode_order }}</span>
+                    </p>
+                </div>
 
-                    {{-- QR placeholder --}}
-                    <div class="w-32 h-32 bg-white rounded-2xl flex flex-col items-center justify-center border border-emerald-200 shrink-0 shadow-sm">
-                        <span class="text-4xl">📱</span>
-                        <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mt-1">QR Code</span>
-                    </div>
+                @php
+                    $issuedPasses = $eventItems->flatMap(fn ($item) => $item->ticketPasses);
+                @endphp
 
-                    {{-- Info --}}
-                    <div class="text-center md:text-left flex-1">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-wider mb-2">
-                            ✓ E-Ticket Aktif
-                        </span>
-                        <p class="text-sm font-bold text-slate-900 leading-snug">
-                            {{ $event->name ?? ($primaryItem->nama_item ?? 'Event') }}
-                        </p>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Kode: <span class="font-mono font-bold text-slate-900">{{ $order->kode_order }}</span>
-                        </p>
-                        <p class="text-xs text-slate-500">
-                            {{ $order->items->sum('jumlah_tamu') }} tiket • {{ $event?->venue ?? '—' }}
-                        </p>
-
-                        <div class="mt-3 flex flex-wrap gap-2 justify-center md:justify-start">
-                            <button type="button" onclick="showToast('E-Ticket sedang disiapkan...')"
-                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
-                                📥 Unduh E-Ticket
-                            </button>
-                            <button type="button" onclick="showToast('Fitur share segera hadir!')"
-                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
-                                🔗 Bagikan
-                            </button>
+                @forelse ($issuedPasses as $pass)
+                    <div class="mb-3 last:mb-0 rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900">E-Ticket #{{ $pass->id }}</h3>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Status:
+                                <span class="font-bold {{ $pass->status === 'valid' ? 'text-emerald-600' : 'text-slate-600' }}">
+                                    {{ strtoupper($pass->status) }}
+                                </span>
+                            </p>
                         </div>
+
+                        <a
+                            href="{{ route('ticket-passes.download', $pass) }}"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm"
+                        >
+                            <span>📥</span>
+                            Download PDF
+                        </a>
                     </div>
-                </div>
+                @empty
+                    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                        E-ticket belum tersedia. Jika pembayaran baru saja berhasil, muat ulang halaman ini.
+                        Jika pesan ini tetap muncul, hubungi administrator.
+                    </div>
+                @endforelse
             </div>
         @endif
 
